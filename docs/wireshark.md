@@ -1,6 +1,13 @@
 # Capturing OpenFlow and VXLAN with Wireshark
 
-The nodes ship with `tcpdump`. Capture inside a container, copy the file out, open it in Wireshark.
+The nodes ship with `tcpdump`. The quickest way:
+
+```powershell
+.\sdn capture openflow 15    # reconnects node1 + adds/removes a rule while capturing -> captures\openflow-<date>.pcap
+.\sdn capture vxlan 10       # pings through the tunnel while capturing          -> captures\vxlan-<date>.pcap
+```
+
+Manual equivalent below.
 
 ## 1. OpenFlow channel (controller ⇄ switch)
 

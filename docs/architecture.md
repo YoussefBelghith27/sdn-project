@@ -22,12 +22,13 @@
 - Started by docker-compose with two Ryu apps:
   - `ryu.app.simple_switch_13` — reactive L2 learning switch (Packet-In → learn MAC → install flow).
   - `ryu.app.ofctl_rest` — REST API to read and write flows (`/stats/switches`, `/stats/flow/<dpid>`, `/stats/flowentry/add`, `/stats/flowentry/delete_strict`, …).
-- Listens on **TCP 6653** (OpenFlow, IANA port) and **TCP 8080** (REST), both published to the host.
+- Listens on **TCP 6653** (OpenFlow, IANA port) and **TCP 8080** (REST). On your PC the REST API is published on `127.0.0.1:${REST_PORT}` only (`REST_BIND` in `.env`).
+- Ships `tools/fwctl.py`, the firewall CLI used by `sdn block/unblock/rules/flush`.
 
 ### `node1` / `node2` (`Dockerfile.node` + `init-sdn.sh`)
 - Ubuntu 22.04 with `openvswitch-switch`, `iproute2`, `iputils-ping`, `net-tools`, `tcpdump`.
 - `privileged: true` — required to create OVS bridges, VXLAN interfaces and change sysctls.
-- Configuration is injected through environment variables:
+- Configuration is injected through environment variables, filled by docker-compose from `.env` (see `.env.example`):
 
 | Variable | node1 | node2 | Used for |
 |---|---|---|---|
@@ -35,6 +36,7 @@
 | `NODE_ID` | 1 | 2 | Datapath ID of `br-int` |
 | `REMOTE_IP` | 172.33.0.12 | 172.33.0.11 | VXLAN remote endpoint |
 | `LOCAL_IP` | 10.0.0.1 | 10.0.0.2 | Overlay address on `br-int` |
+| `VXLAN_VNI` / `VXLAN_PORT` / `OVERLAY_MTU` | 100 / 4789 / 1450 | same | VXLAN tunnel parameters |
 
 ## 3. Addressing
 
@@ -103,3 +105,5 @@ After the first exchange, traffic is handled entirely in the data plane; the con
 | Scenario B — Block ICMP with an OpenFlow rule | DROP rule priority 200 |
 | Scenario C — Overlay between two hosts | node1 ⇄ node2 through `vxlan0` |
 | Deliverable — `docker-compose.yml` + `init-sdn.sh` | Repository root |
+| Security — REST API restricted to admin addresses | `REST_BIND=127.0.0.1` by default |
+| Quality — automation via scripts (Bash/Python) | `sdn` CLI (PowerShell + Bash), `fwctl.py`, `testsdn.sh` |

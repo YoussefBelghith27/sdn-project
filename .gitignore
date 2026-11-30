@@ -18,3 +18,11 @@ Thumbs.db
 # Captures
 *.pcap
 *.pcapng
+
+# Local config and Wireshark captures
+.env
+captures/
+
+# Python
+__pycache__/
+*.pyc

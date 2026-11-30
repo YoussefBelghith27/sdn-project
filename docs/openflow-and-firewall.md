@@ -63,15 +63,26 @@ Field reference used in the JSON body:
 | `nw_src` / `nw_dst` | 10.0.0.1 / 10.0.0.2 | Overlay addresses |
 | `actions` | `[]` | Drop |
 
-## 5. Extending the firewall
+## 5. The `sdn` firewall commands
 
-Block SSH (TCP 22) towards node2 on **both** switches:
+`sdn block/unblock/rules/flush/flows` call [`tools/fwctl.py`](../tools/fwctl.py) inside the controller container, which builds these JSON bodies for you:
+
+| Command | REST call | Match / body |
+|---|---|---|
+| `sdn block icmp --src 10.0.0.1 --dst 10.0.0.2` | `POST /stats/flowentry/add` (every switch) | `dl_type 2048, nw_proto 1, nw_src, nw_dst`, `actions: []`, `cookie 0x5D4F` |
+| `sdn block tcp --dst 10.0.0.2 --port 22` | `POST /stats/flowentry/add` | `nw_proto 6, nw_dst, tp_dst 22` (Ryu converts `tp_dst` to `tcp_dst`) |
+| `sdn block ip --switch 1` | `POST /stats/flowentry/add` on DPID 1 | `dl_type 2048` only → all IPv4 |
+| `sdn unblock …` | `POST /stats/flowentry/delete_strict` | same match + priority |
+| `sdn rules` | `GET /stats/flow/<dpid>` | keeps entries whose `cookie` = `0x5D4F`, shows `packet_count` |
+| `sdn flush` | `POST /stats/flowentry/delete` | `cookie 0x5D4F`, `cookie_mask 0xFFFFFFFFFFFFFFFF` → only firewall rules are deleted |
+
+The **cookie** is what makes `flush` safe: an OpenFlow `DELETE` with a cookie mask removes only the entries carrying that cookie, so the table-miss rule and the MAC-learning flows of `simple_switch_13` stay in place.
+
+Equivalent raw call for the SSH example:
 
 ```bash
-for d in 1 2; do
-  curl -X POST http://localhost:8080/stats/flowentry/add -d "{
-    \"dpid\": $d, \"priority\": 200,
-    \"match\": {\"dl_type\": 2048, \"nw_dst\": \"10.0.0.2\", \"nw_proto\": 6, \"tp_dst\": 22},
-    \"actions\": []}"
-done
+curl -X POST http://127.0.0.1:8080/stats/flowentry/add -d '{
+  "dpid": 1, "priority": 200, "cookie": 23887,
+  "match": {"dl_type": 2048, "nw_dst": "10.0.0.2", "nw_proto": 6, "tp_dst": 22},
+  "actions": []}'
 ```

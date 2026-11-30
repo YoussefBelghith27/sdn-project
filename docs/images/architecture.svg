@@ -28,7 +28,7 @@
   <!-- Admin -->
   <rect x="380" y="84" width="240" height="56" rx="10" fill="#f1f5f9" stroke="#64748b"/>
   <text x="500" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Admin / demo scripts</text>
-  <text x="500" y="127" text-anchor="middle" font-size="12" fill="#475569">curl · firewall.sh · demo-firewall.bat</text>
+  <text x="500" y="127" text-anchor="middle" font-size="12" fill="#475569">sdn CLI · fwctl.py · demo-firewall.bat</text>
   <line x1="500" y1="140" x2="500" y2="186" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
   <text x="510" y="168" font-size="12" fill="#334155">HTTP :8080  /stats/flowentry/add · delete_strict</text>
 

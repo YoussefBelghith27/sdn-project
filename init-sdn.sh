@@ -1,6 +1,12 @@
 #!/bin/bash
 set -e
 
+# Paramètres (injectés par docker-compose depuis .env, valeurs par défaut sinon)
+VXLAN_VNI=${VXLAN_VNI:-100}
+VXLAN_PORT=${VXLAN_PORT:-4789}
+OVERLAY_MTU=${OVERLAY_MTU:-1450}
+OVERLAY_PREFIX=${OVERLAY_PREFIX:-24}
+
 echo "======================================="
 echo "=== Démarrage du noeud SDN OVS/VXLAN ==="
 echo "======================================="
@@ -92,18 +98,18 @@ ip link del vxlan0 2>/dev/null || true
 
 # Création VXLAN kernel
 ip link add vxlan0 type vxlan \
-    id 100 \
-    dstport 4789 \
+    id ${VXLAN_VNI} \
+    dstport ${VXLAN_PORT} \
     remote ${REMOTE_IP} \
     dev eth0
 
 # MTU VXLAN
-ip link set vxlan0 mtu 1450
+ip link set vxlan0 mtu ${OVERLAY_MTU}
 
 # Activer interface
 ip link set vxlan0 up
 
-echo ">>> Tunnel VXLAN créé vers ${REMOTE_IP}"
+echo ">>> Tunnel VXLAN (VNI ${VXLAN_VNI}, UDP ${VXLAN_PORT}) créé vers ${REMOTE_IP}"
 
 # =========================================================
 # 7. Attacher VXLAN au bridge OVS
@@ -118,12 +124,12 @@ ovs-vsctl --may-exist add-port br-int vxlan0
 echo "[8/9] Configuration IP virtuelle..."
 
 ip addr flush dev br-int || true
-ip addr add ${LOCAL_IP}/24 dev br-int
+ip addr add ${LOCAL_IP}/${OVERLAY_PREFIX} dev br-int
 
-ip link set br-int mtu 1450
+ip link set br-int mtu ${OVERLAY_MTU}
 ip link set br-int up
 
-echo ">>> IP SDN : ${LOCAL_IP}/24"
+echo ">>> IP SDN : ${LOCAL_IP}/${OVERLAY_PREFIX}"
 
 # =========================================================
 # 9. Connexion au contrôleur Ryu
@@ -145,6 +151,7 @@ echo "======================================="
 echo "DPID        : ${DPID}"
 echo "LOCAL_IP    : ${LOCAL_IP}"
 echo "REMOTE_IP   : ${REMOTE_IP}"
+echo "VXLAN       : VNI ${VXLAN_VNI}, UDP ${VXLAN_PORT}, MTU ${OVERLAY_MTU}"
 echo "CONTROLLER  : ${CONTROLLER_IP}:6653"
 
 echo

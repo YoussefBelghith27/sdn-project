@@ -1,0 +1,7 @@
+.git
+docs
+captures
+scripts
+*.pcap
+*.md
+.env

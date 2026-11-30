@@ -1,3 +1,5 @@
+# All values come from .env (see .env.example); defaults below keep the
+# lab working even without a .env file.
 services:
   ryu-controller:
     build:
@@ -6,10 +8,14 @@ services:
     container_name: ryu-controller
     networks:
       sdn-net:
-        ipv4_address: 172.33.0.10
+        ipv4_address: ${RYU_IP:-172.33.0.10}
     ports:
-      - "6653:6653"
-      - "8080:8080"
+      - "${OPENFLOW_PORT:-6653}:6653"
+      - "${REST_BIND:-127.0.0.1}:${REST_PORT:-8080}:8080"
+    environment:
+      - NODE1_OVERLAY_IP=${NODE1_OVERLAY_IP:-10.0.0.1}
+      - NODE2_OVERLAY_IP=${NODE2_OVERLAY_IP:-10.0.0.2}
+      - FW_PRIORITY=${FW_PRIORITY:-200}
     restart: unless-stopped
     command: ryu-manager --ofp-tcp-listen-port 6653 --wsapi-port 8080 ryu.app.simple_switch_13 ryu.app.ofctl_rest
 
@@ -20,13 +26,17 @@ services:
     container_name: node1
     privileged: true
     environment:
-      - CONTROLLER_IP=172.33.0.10
+      - CONTROLLER_IP=${RYU_IP:-172.33.0.10}
       - NODE_ID=1
-      - REMOTE_IP=172.33.0.12
-      - LOCAL_IP=10.0.0.1
+      - REMOTE_IP=${NODE2_IP:-172.33.0.12}
+      - LOCAL_IP=${NODE1_OVERLAY_IP:-10.0.0.1}
+      - OVERLAY_PREFIX=${OVERLAY_PREFIX:-24}
+      - VXLAN_VNI=${VXLAN_VNI:-100}
+      - VXLAN_PORT=${VXLAN_PORT:-4789}
+      - OVERLAY_MTU=${OVERLAY_MTU:-1450}
     networks:
       sdn-net:
-        ipv4_address: 172.33.0.11
+        ipv4_address: ${NODE1_IP:-172.33.0.11}
     depends_on:
       - ryu-controller
     restart: unless-stopped
@@ -38,13 +48,17 @@ services:
     container_name: node2
     privileged: true
     environment:
-      - CONTROLLER_IP=172.33.0.10
+      - CONTROLLER_IP=${RYU_IP:-172.33.0.10}
       - NODE_ID=2
-      - REMOTE_IP=172.33.0.11
-      - LOCAL_IP=10.0.0.2
+      - REMOTE_IP=${NODE1_IP:-172.33.0.11}
+      - LOCAL_IP=${NODE2_OVERLAY_IP:-10.0.0.2}
+      - OVERLAY_PREFIX=${OVERLAY_PREFIX:-24}
+      - VXLAN_VNI=${VXLAN_VNI:-100}
+      - VXLAN_PORT=${VXLAN_PORT:-4789}
+      - OVERLAY_MTU=${OVERLAY_MTU:-1450}
     networks:
       sdn-net:
-        ipv4_address: 172.33.0.12
+        ipv4_address: ${NODE2_IP:-172.33.0.12}
     depends_on:
       - ryu-controller
     restart: unless-stopped
@@ -54,4 +68,4 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.33.0.0/24
+        - subnet: ${SDN_SUBNET:-172.33.0.0/24}

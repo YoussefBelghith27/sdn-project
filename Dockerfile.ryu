@@ -20,6 +20,9 @@ RUN pip install oslo.config==8.8.0
 RUN pip install ryu==4.34
 
 WORKDIR /app
+
+# Firewall CLI used by sdn.ps1 / sdn.sh / demo scripts
+COPY tools/fwctl.py /tools/fwctl.py
 EXPOSE 6653
 EXPOSE 8080
 
