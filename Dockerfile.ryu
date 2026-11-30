@@ -1,0 +1,27 @@
+FROM python:3.8-slim
+
+# Outils nécessaires + curl pour diagnostic
+RUN apt-get update && apt-get install -y \
+    gcc \
+    libffi-dev \
+    libssl-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Versions pip/setuptools compatibles avec Ryu
+RUN pip install --upgrade pip==21.3.1
+RUN pip install setuptools==58.2.0 wheel==0.37.0
+
+# Dépendances Ryu
+RUN pip install eventlet==0.30.2
+RUN pip install oslo.config==8.8.0
+
+# Ryu
+RUN pip install ryu==4.34
+
+WORKDIR /app
+EXPOSE 6653
+EXPOSE 8080
+
+# Commande par défaut (sera surchargée par docker-compose)
+CMD ["ryu-manager", "--ofp-tcp-listen-port", "6653", "ryu.app.simple_switch_13"]

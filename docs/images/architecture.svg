@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="700" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Dynamic SDN Firewall — Ryu + Open vSwitch + VXLAN</text>
+  <text x="500" y="56" text-anchor="middle" font-size="13" fill="#475569">All components run as Docker containers orchestrated by docker-compose</text>
+
+  <!-- Layer labels -->
+  <g font-size="12" font-weight="700" fill="#64748b">
+    <text x="24" y="112">NORTHBOUND</text>
+    <text x="24" y="126" font-weight="400">REST API</text>
+    <text x="24" y="232">CONTROL</text>
+    <text x="24" y="246" font-weight="400">PLANE</text>
+    <text x="24" y="440">DATA</text>
+    <text x="24" y="454" font-weight="400">PLANE</text>
+    <text x="24" y="612">OVERLAY</text>
+    <text x="24" y="626" font-weight="400">VXLAN</text>
+  </g>
+
+  <!-- Admin -->
+  <rect x="380" y="84" width="240" height="56" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="500" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Admin / demo scripts</text>
+  <text x="500" y="127" text-anchor="middle" font-size="12" fill="#475569">curl · firewall.sh · demo-firewall.bat</text>
+  <line x1="500" y1="140" x2="500" y2="186" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="510" y="168" font-size="12" fill="#334155">HTTP :8080  /stats/flowentry/add · delete_strict</text>
+
+  <!-- Docker network frame -->
+  <rect x="120" y="172" width="860" height="510" rx="14" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="136" y="198" font-size="13" font-weight="700" fill="#2563eb">Docker bridge network</text><text x="136" y="215" font-size="13" font-weight="700" fill="#2563eb">sdn-net 172.33.0.0/24</text>
+
+  <!-- Ryu controller -->
+  <rect x="340" y="190" width="320" height="100" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="500" y="216" text-anchor="middle" font-size="17" font-weight="700" fill="#4c1d95">ryu-controller</text>
+  <text x="500" y="236" text-anchor="middle" font-size="12" fill="#4c1d95">172.33.0.10 · Python 3.8 · Ryu 4.34</text>
+  <text x="500" y="256" text-anchor="middle" font-size="12" fill="#4c1d95">apps: simple_switch_13 (L2 learning) + ofctl_rest</text>
+  <text x="500" y="276" text-anchor="middle" font-size="12" fill="#4c1d95">OpenFlow :6653 · REST :8080</text>
+
+  <!-- OpenFlow links -->
+  <line x1="420" y1="290" x2="290" y2="372" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line x1="580" y1="290" x2="710" y2="372" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="352" y="322" text-anchor="end" font-size="12" fill="#6d28d9" font-weight="600">OpenFlow 1.3 (TCP 6653)</text>
+  <text x="648" y="322" font-size="12" fill="#6d28d9" font-weight="600">OpenFlow 1.3 (TCP 6653)</text>
+  <text x="500" y="340" text-anchor="middle" font-size="11" fill="#6d28d9">Hello · Features · Packet-In · Flow-Mod</text>
+
+  <!-- node1 -->
+  <rect x="150" y="372" width="300" height="190" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="300" y="396" text-anchor="middle" font-size="17" font-weight="700" fill="#064e3b">node1</text>
+  <text x="300" y="414" text-anchor="middle" font-size="12" fill="#065f46">Ubuntu 22.04 · eth0 172.33.0.11</text>
+  <rect x="172" y="426" width="256" height="64" rx="8" fill="#ffffff" stroke="#059669"/>
+  <text x="300" y="447" text-anchor="middle" font-size="14" font-weight="700" fill="#064e3b">OVS bridge br-int</text>
+  <text x="300" y="465" text-anchor="middle" font-size="12" fill="#065f46">10.0.0.1/24 · DPID 1 · fail-mode secure</text>
+  <text x="300" y="481" text-anchor="middle" font-size="11" fill="#065f46">ICMP DROP rule lands here (priority 200)</text>
+  <rect x="200" y="504" width="200" height="40" rx="8" fill="#fff7ed" stroke="#c2410c"/>
+  <text x="300" y="522" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">vxlan0</text>
+  <text x="300" y="537" text-anchor="middle" font-size="11" fill="#9a3412">VNI 100 · UDP 4789 · MTU 1450</text>
+
+  <!-- node2 -->
+  <rect x="550" y="372" width="300" height="190" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="700" y="396" text-anchor="middle" font-size="17" font-weight="700" fill="#064e3b">node2</text>
+  <text x="700" y="414" text-anchor="middle" font-size="12" fill="#065f46">Ubuntu 22.04 · eth0 172.33.0.12</text>
+  <rect x="572" y="426" width="256" height="64" rx="8" fill="#ffffff" stroke="#059669"/>
+  <text x="700" y="447" text-anchor="middle" font-size="14" font-weight="700" fill="#064e3b">OVS bridge br-int</text>
+  <text x="700" y="465" text-anchor="middle" font-size="12" fill="#065f46">10.0.0.2/24 · DPID 2 · fail-mode secure</text>
+  <text x="700" y="481" text-anchor="middle" font-size="11" fill="#065f46">STP on · OpenFlow13 only</text>
+  <rect x="600" y="504" width="200" height="40" rx="8" fill="#fff7ed" stroke="#c2410c"/>
+  <text x="700" y="522" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">vxlan0</text>
+  <text x="700" y="537" text-anchor="middle" font-size="11" fill="#9a3412">VNI 100 · UDP 4789 · MTU 1450</text>
+
+  <!-- VXLAN tunnel -->
+  <path d="M300 562 C300 600, 700 600, 700 562" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="10 6" marker-end="url(#arrO)" marker-start="url(#arrO)"/>
+  <text x="500" y="624" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">VXLAN tunnel — L2 frames (10.0.0.0/24) encapsulated in UDP over 172.33.0.0/24</text>
+  <text x="500" y="644" text-anchor="middle" font-size="12" fill="#9a3412">Overlay: 10.0.0.1 ⇄ 10.0.0.2  ·  Underlay: 172.33.0.11 ⇄ 172.33.0.12</text>
+</svg>

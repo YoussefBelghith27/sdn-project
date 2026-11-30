@@ -1,0 +1,20 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# OVS + outils réseau
+RUN apt-get update && apt-get install -y \
+    openvswitch-switch \
+    openvswitch-common \
+    iproute2 \
+    iputils-ping \
+    net-tools \
+    tcpdump \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY init-sdn.sh /app/init-sdn.sh
+RUN chmod +x /app/init-sdn.sh
+
+CMD ["/app/init-sdn.sh"]

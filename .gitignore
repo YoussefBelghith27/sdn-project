@@ -1,0 +1,20 @@
+# Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Windows
+desktop.ini
+Thumbs.db
+*.lnk
+
+# Docker
+.docker/
+
+# Logs
+*.log
+
+# Captures
+*.pcap
+*.pcapng
